@@ -1,15 +1,16 @@
-from django.urls import path
-from .views import register_user, login_user, user_update, logout_user
+from django.urls import path, include
+from rest_framework.routers import DefaultRouter
+from .views import AuthViewSet, UserProfileViewSet, LogoutAPIView
+
+# Create router for ViewSets
+router = DefaultRouter()
+router.register(r'auth', AuthViewSet, basename='auth')
+router.register(r'profile', UserProfileViewSet, basename='profile')
 
 urlpatterns = [
-    path("register/", register_user, name="register"),
-    path("login/", login_user, name="login"),
-    path("update/", user_update, name="update"),
-    path("logout/", logout_user, name="logout"),
+    # Include ViewSet routes
+    path('api/', include(router.urls)),
+    
+    # Add APIView for logout functionality
+    path('api/auth/logout/', LogoutAPIView.as_view(), name='auth-logout'),
 ]
-# - POST /api/auth/register/ → Register new user -
-# - POST /api/auth/login/ → Login and get JWT token-
-# - PUT /api/tasks// → Update task-
-# - DELETE /api/tasks// → Delete task
-# - GET /api/tasks/ → List user tasks
-# - POST /api/tasks/ → Create new task
